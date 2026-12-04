@@ -17,11 +17,12 @@
 # ---------------------------------------------------------------------------
 INSTALL_DIR="/gladstone/finkbeiner/steve/work/projects/nextflow-cluster"
 
-if [ -n "${SLURM_SUBMIT_DIR:-}" ]; then
-    USER_DIR="${SLURM_SUBMIT_DIR}"
-else
-    USER_DIR="$(pwd)"
-fi
+# Use the job's working directory, not SLURM_SUBMIT_DIR. Under sbatch the
+# job starts in the --chdir directory when one is given (Deep Cell passes
+# --chdir <shared_dir>/runs/<run_id>), otherwise in the directory sbatch was
+# called from. SLURM_SUBMIT_DIR is always the latter, so it ignored --chdir
+# and put every Deep Cell run's .out and work_* in the shared dir root.
+USER_DIR="$(pwd)"
 cd "${USER_DIR}" || exit 1
 
 # Parse the -c (config) and -p (pipeline script) flags.
@@ -249,7 +250,7 @@ echo "Nextflow version:  ${NXF_VER}"
 # after the launcher chmod'd that dir 0700), fall back to the legacy
 # ${INSTALL_DIR}/nxf/<user> location. An explicit NXF_HOME always wins.
 # ---------------------------------------------------------------------------
-NXF_HOME_ROOT="${NXF_HOME_ROOT:-/gladstone/finkbeiner/deepcell/nxf}"
+NXF_HOME_ROOT="${NXF_HOME_ROOT:-/gladstone/finkbeiner/deepcell/pipeline/nxf}"
 if [ -z "${NXF_HOME:-}" ]; then
     NXF_HOME="${NXF_HOME_ROOT}/$(whoami)"
     if ! mkdir -p "${NXF_HOME}" 2>/dev/null; then
