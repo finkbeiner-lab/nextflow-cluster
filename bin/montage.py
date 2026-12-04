@@ -63,6 +63,10 @@ class Montage:
         _, self.analysisdir = self.Norm.get_raw_and_analysis_dir()
         self.montage_folder_name = 'MontagedImages'
         self.montagedir = os.path.join(self.analysisdir, self.montage_folder_name)
+        if not self.opt.outfile:
+            output_path = os.environ.get('NEXTFLOW_OUTPUT_PATH', '').strip() or self.analysisdir
+            self.opt.outfile = os.path.join(output_path, 'montage_output.txt')
+        os.makedirs(os.path.dirname(self.opt.outfile), exist_ok=True)
         if self.opt.tiletype!='filename':
             self.opt.img_norm_name = 'identity'
         
@@ -433,7 +437,7 @@ if __name__ == '__main__':
     parser.add_argument(
         '--outfile',
         help='Text status',
-        default=f'/gladstone/finkbeiner/linsley/GXYTMPS/Nextflow-tmp/GALAXY/YD-Transdiff-XDP-Survival1-102822/GXYTMP/tmp_output.txt'
+        default=f'/gladstone/finkbeiner/deepcell/GXYTMP/Nextflow/tmp_output.txt'
     )
     
     parser.add_argument('--experiment', default='JAK-COR7508012023-GEDI', type=str)
